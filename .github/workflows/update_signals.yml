@@ -1,0 +1,36 @@
+name: Update ETF Option Signals
+
+on:
+  schedule:
+    # 每个交易日(周一至周五) 北京时间 15:30 (即 UTC 07:30) 自动运行
+    - cron: '30 7 * * 1-5'
+  workflow_dispatch: # 允许你手动点击按钮立即运行一次测试
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install akshare pandas
+
+      - name: Run script to generate signals.json
+        run: python fetch_signals.py
+
+      - name: Commit and push signals.json
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add signals.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update signals.json" && git push)
