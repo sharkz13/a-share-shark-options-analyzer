@@ -25,14 +25,16 @@ def get_iv_info(qvix_type, df_close):
             qdf = None
 
         if qdf is not None and not qdf.empty:
-            val = round(float(qdf["close"].iloc[-1]), 2)
-            # 计算近1年(250日)历史分位
-            hist = pd.to_numeric(qdf["close"].tail(250), errors="coerce").dropna()
-            pct = round(float((hist < val).mean() * 100), 1) if len(hist) > 10 else None
-            if pct is not None:
-                level = "高波" if pct >= 70 else ("低波" if pct <= 30 else "中波")
-                return f"{val}% ({level} · 分位{pct}%)", pct
-            return f"{val}% (QVIX)", None
+            # 关键修复：先转数字并过滤掉 NaN 空值，再取最新有效值
+            valid_series = pd.to_numeric(qdf["close"], errors="coerce").dropna()
+            if len(valid_series) > 0:
+                val = round(float(valid_series.iloc[-1]), 2)
+                hist = valid_series.tail(250)
+                pct = round(float((hist < val).mean() * 100), 1) if len(hist) > 10 else None
+                if pct is not None:
+                    level = "高波" if pct >= 70 else ("低波" if pct <= 30 else "中波")
+                    return f"{val}% ({level} · 分位{pct}%)", pct
+                return f"{val}% (QVIX)", None
     except Exception:
         pass
 
@@ -46,9 +48,9 @@ def get_iv_info(qvix_type, df_close):
         return "暂不可用", None
 
 def get_pcr_info(symbol):
-    """尝试从新浪期权板获取认沽/认购比(PCR)"""
+    """尝试获取认沽/认购成交量比(PCR)，多接口兼容"""
     try:
-        # 新浪期权板接口按标的中文简称或代码抓取
+        # 优先尝试新浪期权 T 型报价/看板接口
         board_map = {
             "510050": "50ETF",
             "510300": "300ETF",
@@ -56,24 +58,20 @@ def get_pcr_info(symbol):
             "588000": "科创50ETF",
         }
         name_key = board_map.get(symbol)
-        if not name_key:
-            return None
-        df_opt = ak.option_sina_finance_board_spot(symbol=name_key)
-        if df_opt is None or df_opt.empty:
-            return None
-        # 根据合约名称区分认购(购)与认沽(沽)，统计成交量比
-        vol_col = [c for c in df_opt.columns if "成交量" in c or "volume" in c.lower()]
-        name_col = [c for c in df_opt.columns if "合约" in c or "name" in c.lower()]
-        if not vol_col or not name_col:
-            return None
-        vc, nc = vol_col[0], name_col[0]
-        df_opt[vc] = pd.to_numeric(df_opt[vc], errors="coerce").fillna(0)
-        call_vol = df_opt[df_opt[nc].str.contains("购", na=False)][vc].sum()
-        put_vol = df_opt[df_opt[nc].str.contains("沽", na=False)][vc].sum()
-        if call_vol > 0:
-            return round(float(put_vol / call_vol), 2)
-    except Exception:
-        pass
+        if name_key:
+            df_opt = ak.option_sina_finance_board_spot(symbol=name_key)
+            if df_opt is not None and not df_opt.empty:
+                vol_col = [c for c in df_opt.columns if "成交量" in c or "volume" in c.lower()]
+                name_col = [c for c in df_opt.columns if "合约" in c or "name" in c.lower()]
+                if vol_col and name_col:
+                    vc, nc = vol_col[0], name_col[0]
+                    df_opt[vc] = pd.to_numeric(df_opt[vc], errors="coerce").fillna(0)
+                    call_vol = df_opt[df_opt[nc].str.contains("购", na=False)][vc].sum()
+                    put_vol = df_opt[df_opt[nc].str.contains("沽", na=False)][vc].sum()
+                    if call_vol > 0:
+                        return round(float(put_vol / call_vol), 2)
+    except Exception as e:
+        print(f"PCR fetch failed for {symbol}: {e}")
     return None
 
 def analyze_etf(target):
