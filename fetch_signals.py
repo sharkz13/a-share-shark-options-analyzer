@@ -48,28 +48,50 @@ def get_iv_info(qvix_type, df_close):
         return "暂不可用", None
 
 def get_pcr_info(symbol):
-    """尝试获取认沽/认购成交量比(PCR)，多接口兼容"""
+    """通过上交所期权当月合约链统计认沽/认购成交量比(PCR)"""
     try:
-        # 优先尝试新浪期权 T 型报价/看板接口
-        board_map = {
-            "510050": "50ETF",
-            "510300": "300ETF",
-            "510500": "500ETF",
-            "588000": "科创50ETF",
-        }
-        name_key = board_map.get(symbol)
-        if name_key:
-            df_opt = ak.option_sina_finance_board_spot(symbol=name_key)
-            if df_opt is not None and not df_opt.empty:
-                vol_col = [c for c in df_opt.columns if "成交量" in c or "volume" in c.lower()]
-                name_col = [c for c in df_opt.columns if "合约" in c or "name" in c.lower()]
-                if vol_col and name_col:
-                    vc, nc = vol_col[0], name_col[0]
-                    df_opt[vc] = pd.to_numeric(df_opt[vc], errors="coerce").fillna(0)
-                    call_vol = df_opt[df_opt[nc].str.contains("购", na=False)][vc].sum()
-                    put_vol = df_opt[df_opt[nc].str.contains("沽", na=False)][vc].sum()
-                    if call_vol > 0:
-                        return round(float(put_vol / call_vol), 2)
+        # 1. 获取该 ETF 对应的期权到期月份列表
+        months_info = ak.option_sse_list_sina(symbol=symbol)
+        if not months_info:
+            return None
+        # 取最近的一个主力到期月份（通常是第一个）
+        first_month = months_info[0] if isinstance(months_info, list) else str(months_info)
+        
+        # 2. 获取该月份的认购(C)和认沽(P)合约代码
+        call_codes, put_codes = ak.option_sse_codes_sina(
+            symbol="看涨期权", trade_date=first_month, underlying=symbol
+        ), ak.option_sse_codes_sina(
+            symbol="看跌期权", trade_date=first_month, underlying=symbol
+        )
+        
+        call_list = call_codes["期权代码"].tolist() if isinstance(call_codes, pd.DataFrame) and "期权代码" in call_codes.columns else []
+        put_list = put_codes["期权代码"].tolist() if isinstance(put_codes, pd.DataFrame) and "期权代码" in put_codes.columns else []
+        
+        if not call_list or not put_list:
+            return None
+
+        # 3. 抽样/汇总成交量（限制前20个活跃合约防止请求过慢被限流）
+        call_vol = 0.0
+        put_vol = 0.0
+        for code in call_list[:20]:
+            try:
+                spot = ak.option_sse_spot_price_sina(symbol=code)
+                vol_row = spot[spot["字段"].str.contains("成交量", na=False)]["值"]
+                if not vol_row.empty:
+                    call_vol += float(vol_row.iloc[0])
+            except Exception:
+                continue
+        for code in put_list[:20]:
+            try:
+                spot = ak.option_sse_spot_price_sina(symbol=code)
+                vol_row = spot[spot["字段"].str.contains("成交量", na=False)]["值"]
+                if not vol_row.empty:
+                    put_vol += float(vol_row.iloc[0])
+            except Exception:
+                continue
+
+        if call_vol > 0:
+            return round(put_vol / call_vol, 2)
     except Exception as e:
         print(f"PCR fetch failed for {symbol}: {e}")
     return None
