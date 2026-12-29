@@ -53,16 +53,18 @@ def get_pcr_info(symbol):
         # 1. 获取该 ETF 对应的期权到期月份列表
         months_info = ak.option_sse_list_sina(symbol=symbol)
         if months_info is None:
+            print(f"[PCR] {symbol}: months_info is None")
             return None
 
-        # 关键修复：兼容 DataFrame 和 list，避免直接判断真假报错
         if isinstance(months_info, pd.DataFrame):
             if months_info.empty:
+                print(f"[PCR] {symbol}: months_info DataFrame is empty")
                 return None
-            first_month = str(months_info.iloc[0, 0]).replace("-", "")[:6]
+            first_month = str(months_info.iloc[0, 0]).replace("-", "").strip()[:6]
         elif isinstance(months_info, list) and len(months_info) > 0:
-            first_month = str(months_info[0]).replace("-", "")[:6]
+            first_month = str(months_info[0]).replace("-", "").strip()[:6]
         else:
+            print(f"[PCR] {symbol}: unknown months_info type={type(months_info)}")
             return None
 
         # 2. 获取该月份的认购(C)和认沽(P)合约代码
@@ -89,6 +91,7 @@ def get_pcr_info(symbol):
         )
 
         if not call_list or not put_list:
+            print(f"[PCR] {symbol}({first_month}): call_list={len(call_list)}, put_list={len(put_list)}, call_cols={list(call_codes.columns) if isinstance(call_codes, pd.DataFrame) else type(call_codes)}")
             return None
 
         # 3. 汇总前20个活跃合约成交量
@@ -112,10 +115,11 @@ def get_pcr_info(symbol):
             except Exception:
                 continue
 
+        print(f"[PCR] {symbol}({first_month}): call_vol={call_vol}, put_vol={put_vol}")
         if call_vol > 0:
             return round(put_vol / call_vol, 2)
     except Exception as e:
-        print(f"PCR fetch failed for {symbol}: {e}")
+        print(f"[PCR] fetch failed for {symbol}: {e}")
     return None
 
 def analyze_etf(target):
