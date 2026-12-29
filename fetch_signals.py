@@ -25,7 +25,6 @@ def get_iv_info(qvix_type, df_close):
             qdf = None
 
         if qdf is not None and not qdf.empty:
-            # 关键修复：先转数字并过滤掉 NaN 空值，再取最新有效值
             valid_series = pd.to_numeric(qdf["close"], errors="coerce").dropna()
             if len(valid_series) > 0:
                 val = round(float(valid_series.iloc[-1]), 2)
@@ -95,7 +94,7 @@ def get_pcr_info(symbol):
             return None
 
         # 3. 汇总前20个活跃合约成交量（兼容任意列名）
-def extract_vol(code, debug=False):
+        def extract_vol(code, debug=False):
             try:
                 spot = ak.option_sse_spot_price_sina(symbol=code)
                 if debug:
