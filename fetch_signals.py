@@ -13,11 +13,12 @@ TARGETS = [
 
 def analyze_etf(symbol, name):
     try:
-        # 1. 抓取日线行情（最近60个交易日）
-        df = ak.fund_etf_hist_em(symbol=symbol, period="daily", adjust="qfq")
+        # 1. 抓取日线行情（改新浪财经接口）
+        sina_symbol = f"sh{symbol}"
+        df = ak.fund_etf_hist_sina(symbol=sina_symbol)
         df = df.tail(60).copy()
-        df["close"] = pd.to_numeric(df["收盘"])
-        df["volume"] = pd.to_numeric(df["成交量"])
+        df["close"] = pd.to_numeric(df["close"])
+        df["volume"] = pd.to_numeric(df["volume"])
 
         latest_close = round(float(df["close"].iloc[-1]), 3)
         ma20 = round(float(df["close"].rolling(20).mean().iloc[-1]), 3)
