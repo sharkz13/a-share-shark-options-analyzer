@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 16:03:17 (北京时间)",
+  "updated_at": "2026-12-29 16:17:03 (北京时间)",
   "signals": [
     {
       "symbol": "510050",
@@ -11,7 +11,7 @@
       "bias": "偏空",
       "bull_prob": 20,
       "bear_prob": 80,
-      "iv_status": "nan% (低波 · 分位0.0%)",
+      "iv_status": "14.8% (低波 · 分位15.2%)",
       "pcr": null,
       "strategy": "关注认沽期权 / 熊市认沽价差",
       "reasons": [
@@ -31,9 +31,9 @@
       "bias": "偏空",
       "bull_prob": 20,
       "bear_prob": 80,
-      "iv_status": "nan% (低波 · 分位0.0%)",
+      "iv_status": "20.46% (高波 · 分位74.4%)",
       "pcr": null,
-      "strategy": "关注认沽期权 / 熊市认沽价差",
+      "strategy": "熊市认沽价差（防高波回落）",
       "reasons": [
         "跌破20日均线(4.065)",
         "受制于5日线(3.998)",
@@ -51,9 +51,9 @@
       "bias": "偏空",
       "bull_prob": 20,
       "bear_prob": 80,
-      "iv_status": "nan% (低波 · 分位0.0%)",
+      "iv_status": "46.32% (高波 · 分位99.2%)",
       "pcr": null,
-      "strategy": "关注认沽期权 / 熊市认沽价差",
+      "strategy": "熊市认沽价差（防高波回落）",
       "reasons": [
         "跌破20日均线(6.521)",
         "受制于5日线(6.421)",
