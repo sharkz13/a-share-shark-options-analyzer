@@ -96,7 +96,7 @@ def get_pcr_info(symbol):
         # 3. 汇总前20个活跃合约成交量（兼容任意列名）
         def extract_vol(code, debug=False):
             try:
-                spot = ak.option_sse_spot_price_sina(symbol=code)
+                spot = ak.option_sse_realtime_sina(symbol=code)
                 if debug:
                     print(f"[DEBUG] code={code}, type={type(spot)}, sample={spot.head(3).to_dict() if isinstance(spot, pd.DataFrame) else spot}")
                 if isinstance(spot, pd.DataFrame) and not spot.empty:
