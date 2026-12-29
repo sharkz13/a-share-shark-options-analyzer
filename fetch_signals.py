@@ -94,26 +94,23 @@ def get_pcr_info(symbol):
             print(f"[PCR] {symbol}({first_month}): call_list={len(call_list)}, put_list={len(put_list)}, call_cols={list(call_codes.columns) if isinstance(call_codes, pd.DataFrame) else type(call_codes)}")
             return None
 
-        # 3. 汇总前20个活跃合约成交量
-        call_vol = 0.0
-        put_vol = 0.0
-        for code in call_list[:20]:
+        # 3. 汇总前20个活跃合约成交量（兼容任意列名）
+        def extract_vol(code):
             try:
                 spot = ak.option_sse_spot_price_sina(symbol=code)
-                vol_row = spot[spot["字段"].str.contains("成交量", na=False)]["值"]
-                if not vol_row.empty:
-                    call_vol += float(vol_row.iloc[0])
+                if isinstance(spot, pd.DataFrame) and not spot.empty:
+                    # 无论列名是什么，都在第1列里找包含“成交量”或“vol”的行，取第2列的数值
+                    k_col = spot.columns[0]
+                    v_col = spot.columns[1]
+                    row = spot[spot[k_col].astype(str).str.contains("成交量|volume", case=False, na=False)]
+                    if not row.empty:
+                        return float(row[v_col].iloc[0])
             except Exception:
-                continue
+                pass
+            return 0.0
 
-        for code in put_list[:20]:
-            try:
-                spot = ak.option_sse_spot_price_sina(symbol=code)
-                vol_row = spot[spot["字段"].str.contains("成交量", na=False)]["值"]
-                if not vol_row.empty:
-                    put_vol += float(vol_row.iloc[0])
-            except Exception:
-                continue
+        call_vol = sum(extract_vol(c) for c in call_list[:20])
+        put_vol = sum(extract_vol(c) for c in put_list[:20])
 
         print(f"[PCR] {symbol}({first_month}): call_vol={call_vol}, put_vol={put_vol}")
         if call_vol > 0:
