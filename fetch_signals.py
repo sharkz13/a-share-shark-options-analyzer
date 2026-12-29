@@ -52,25 +52,46 @@ def get_pcr_info(symbol):
     try:
         # 1. 获取该 ETF 对应的期权到期月份列表
         months_info = ak.option_sse_list_sina(symbol=symbol)
-        if not months_info:
+        if months_info is None:
             return None
-        # 取最近的一个主力到期月份（通常是第一个）
-        first_month = months_info[0] if isinstance(months_info, list) else str(months_info)
-        
+
+        # 关键修复：兼容 DataFrame 和 list，避免直接判断真假报错
+        if isinstance(months_info, pd.DataFrame):
+            if months_info.empty:
+                return None
+            first_month = str(months_info.iloc[0, 0]).replace("-", "")[:6]
+        elif isinstance(months_info, list) and len(months_info) > 0:
+            first_month = str(months_info[0]).replace("-", "")[:6]
+        else:
+            return None
+
         # 2. 获取该月份的认购(C)和认沽(P)合约代码
-        call_codes, put_codes = ak.option_sse_codes_sina(
+        call_codes = ak.option_sse_codes_sina(
             symbol="看涨期权", trade_date=first_month, underlying=symbol
-        ), ak.option_sse_codes_sina(
+        )
+        put_codes = ak.option_sse_codes_sina(
             symbol="看跌期权", trade_date=first_month, underlying=symbol
         )
-        
-        call_list = call_codes["期权代码"].tolist() if isinstance(call_codes, pd.DataFrame) and "期权代码" in call_codes.columns else []
-        put_list = put_codes["期权代码"].tolist() if isinstance(put_codes, pd.DataFrame) and "期权代码" in put_codes.columns else []
-        
+
+        call_list = (
+            call_codes["期权代码"].tolist()
+            if isinstance(call_codes, pd.DataFrame)
+            and not call_codes.empty
+            and "期权代码" in call_codes.columns
+            else []
+        )
+        put_list = (
+            put_codes["期权代码"].tolist()
+            if isinstance(put_codes, pd.DataFrame)
+            and not put_codes.empty
+            and "期权代码" in put_codes.columns
+            else []
+        )
+
         if not call_list or not put_list:
             return None
 
-        # 3. 抽样/汇总成交量（限制前20个活跃合约防止请求过慢被限流）
+        # 3. 汇总前20个活跃合约成交量
         call_vol = 0.0
         put_vol = 0.0
         for code in call_list[:20]:
@@ -81,6 +102,7 @@ def get_pcr_info(symbol):
                     call_vol += float(vol_row.iloc[0])
             except Exception:
                 continue
+
         for code in put_list[:20]:
             try:
                 spot = ak.option_sse_spot_price_sina(symbol=code)
