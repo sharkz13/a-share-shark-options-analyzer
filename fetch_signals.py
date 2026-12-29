@@ -95,21 +95,23 @@ def get_pcr_info(symbol):
             return None
 
         # 3. 汇总前20个活跃合约成交量（兼容任意列名）
-        def extract_vol(code):
+def extract_vol(code, debug=False):
             try:
                 spot = ak.option_sse_spot_price_sina(symbol=code)
+                if debug:
+                    print(f"[DEBUG] code={code}, type={type(spot)}, sample={spot.head(3).to_dict() if isinstance(spot, pd.DataFrame) else spot}")
                 if isinstance(spot, pd.DataFrame) and not spot.empty:
-                    # 无论列名是什么，都在第1列里找包含“成交量”或“vol”的行，取第2列的数值
                     k_col = spot.columns[0]
                     v_col = spot.columns[1]
                     row = spot[spot[k_col].astype(str).str.contains("成交量|volume", case=False, na=False)]
                     if not row.empty:
                         return float(row[v_col].iloc[0])
-            except Exception:
-                pass
+            except Exception as e:
+                if debug:
+                    print(f"[DEBUG] code={code} ERROR: {e}")
             return 0.0
 
-        call_vol = sum(extract_vol(c) for c in call_list[:20])
+        call_vol = sum(extract_vol(c, debug=(i == 0)) for i, c in enumerate(call_list[:20]))
         put_vol = sum(extract_vol(c) for c in put_list[:20])
 
         print(f"[PCR] {symbol}({first_month}): call_vol={call_vol}, put_vol={put_vol}")
