@@ -96,5 +96,54 @@
         "is_hit": null
       }
     ]
+  },
+  {
+    "date": "2026-12-31",
+    "records": [
+      {
+        "symbol": "510050",
+        "name": "上证50ETF",
+        "price": 2.876,
+        "bias": "震荡",
+        "bull_prob": 55,
+        "pcr": 0.83,
+        "iv_status": "14.8% (低波 · 分位15.2%)",
+        "result_return_pct": null,
+        "is_hit": null
+      },
+      {
+        "symbol": "510300",
+        "name": "沪深300ETF",
+        "price": 4.032,
+        "bias": "震荡",
+        "bull_prob": 46,
+        "pcr": 0.72,
+        "iv_status": "20.46% (高波 · 分位74.4%)",
+        "result_return_pct": null,
+        "is_hit": null
+      },
+      {
+        "symbol": "510500",
+        "name": "中证500ETF",
+        "price": 6.36,
+        "bias": "偏空",
+        "bull_prob": 30,
+        "pcr": 0.89,
+        "iv_status": "46.32% (高波 · 分位99.2%)",
+        "result_return_pct": null,
+        "is_hit": null
+      },
+      {
+        "symbol": "588000",
+        "name": "科创50ETF",
+        "price": 1.29,
+        "bias": "偏空",
+        "bull_prob": 16,
+        "pcr": 0.69,
+        "iv_status": "27.99% (HV20·高波)",
+        "result_return_pct": null,
+        "is_hit": null
+      }
+    ]
   }
 ]
