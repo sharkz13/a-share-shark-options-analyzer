@@ -10,8 +10,8 @@
         "bull_prob": 31,
         "pcr": 0.82,
         "iv_status": "14.8% (低波 · 分位15.2%)",
-        "result_return_pct": null,
-        "is_hit": null
+        "result_return_pct": 2.7,
+        "is_hit": false
       },
       {
         "symbol": "510300",
@@ -21,8 +21,8 @@
         "bull_prob": 27,
         "pcr": 0.72,
         "iv_status": "20.46% (高波 · 分位74.4%)",
-        "result_return_pct": null,
-        "is_hit": null
+        "result_return_pct": 2.42,
+        "is_hit": false
       },
       {
         "symbol": "510500",
@@ -32,8 +32,8 @@
         "bull_prob": 36,
         "pcr": 0.95,
         "iv_status": "46.32% (高波 · 分位99.2%)",
-        "result_return_pct": null,
-        "is_hit": null
+        "result_return_pct": 2.14,
+        "is_hit": false
       },
       {
         "symbol": "588000",
@@ -43,8 +43,8 @@
         "bull_prob": 15,
         "pcr": 0.75,
         "iv_status": "30.35% (HV20·高波)",
-        "result_return_pct": null,
-        "is_hit": null
+        "result_return_pct": 2.26,
+        "is_hit": false
       }
     ]
   },
@@ -141,6 +141,55 @@
         "bull_prob": 16,
         "pcr": 0.69,
         "iv_status": "27.99% (HV20·高波)",
+        "result_return_pct": null,
+        "is_hit": null
+      }
+    ]
+  },
+  {
+    "date": "2027-01-01",
+    "records": [
+      {
+        "symbol": "510050",
+        "name": "上证50ETF",
+        "price": 2.893,
+        "bias": "震荡",
+        "bull_prob": 59,
+        "pcr": 0.83,
+        "iv_status": "14.8% (低波 · 分位15.2%)",
+        "result_return_pct": null,
+        "is_hit": null
+      },
+      {
+        "symbol": "510300",
+        "name": "沪深300ETF",
+        "price": 4.067,
+        "bias": "震荡",
+        "bull_prob": 54,
+        "pcr": 0.72,
+        "iv_status": "20.46% (高波 · 分位74.4%)",
+        "result_return_pct": null,
+        "is_hit": null
+      },
+      {
+        "symbol": "510500",
+        "name": "中证500ETF",
+        "price": 6.491,
+        "bias": "震荡",
+        "bull_prob": 52,
+        "pcr": 0.89,
+        "iv_status": "46.32% (高波 · 分位99.2%)",
+        "result_return_pct": null,
+        "is_hit": null
+      },
+      {
+        "symbol": "588000",
+        "name": "科创50ETF",
+        "price": 1.311,
+        "bias": "偏空",
+        "bull_prob": 26,
+        "pcr": 0.69,
+        "iv_status": "29.05% (HV20·高波)",
         "result_return_pct": null,
         "is_hit": null
       }
